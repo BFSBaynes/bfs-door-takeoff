@@ -401,7 +401,7 @@
     </div>
   </div>
 
-  <div class="mp-foot"><span class="ver-label"></span><button class="rp-link" onclick="rpOpen()">🐞 Report a problem</button></div>
+  <div class="mp-foot"><span class="ver-label"></span></div>
 </div>
 
 <div id="trim-view" style="display:none;">
@@ -511,7 +511,6 @@
 </div>
 
 <div class="version-tag">TEST BUILD · <span class="ver-label"></span></div>
-<div class="rp-link-wrap"><button class="rp-link" onclick="rpOpen()">🐞 Report a problem</button></div>
 </div><!-- /trim-view -->
 
 <!-- LOCKOUT WALK OVERLAY -->
@@ -598,7 +597,6 @@
         <button onclick="clearLoHistory()" style="width:100%;background:none;border:none;color:#94a3b8;font-size:10px;text-decoration:underline;margin-top:8px;cursor:pointer;padding:8px;">Clear Lockout History</button>
       </div>
     </div>
-    <div class="rp-link-wrap"><button class="rp-link" onclick="rpOpen()">🐞 Report a problem</button></div>
   </div>
 </div>
 
@@ -633,8 +631,8 @@
 <!-- TRIM DETAIL MODAL -->
 <div id="loTrimDetailModal" class="modal-overlay">
   <div class="modal-content" style="max-width:480px;">
-    <h2 style="margin:0 0 6px 0;color:var(--navy);font-size:1.1rem;">📋 Trim Takeoff — Reference</h2>
-    <p style="color:#64748b;font-size:11px;margin:0 0 8px 0;">Original trim takeoff for this lot. Cross-reference your lockout walk counts.</p>
+    <h2 id="lo-detail-title" style="margin:0 0 6px 0;color:var(--navy);font-size:1.1rem;">📋 Trim Takeoff — Reference</h2>
+    <p id="lo-detail-sub" style="color:#64748b;font-size:11px;margin:0 0 8px 0;">Original trim takeoff for this lot. Cross-reference your lockout walk counts.</p>
     <textarea id="lo-trim-detail-text" readonly style="height:320px;font-family:'Courier New',monospace;font-size:12px;border:1px solid #e2e8f0;width:100%;border-radius:6px;padding:10px;white-space:pre;background:#f8fafc;color:#000;line-height:1.4;"></textarea>
     <button class="actionBtn" style="width:100%;background:#e2e8f0;color:var(--navy);margin-top:10px;" onclick="closeLoTrimDetail()">Close</button>
   </div>
@@ -715,21 +713,9 @@
         </div>
       </div>
     </div>
-    <div class="rp-link-wrap"><button class="rp-link" onclick="rpOpen()">🐞 Report a problem</button></div>
   </div>
 </div>
 
-<!-- REPORT A PROBLEM -->
-<div id="rp-modal" style="display:none;">
-  <div class="rp-box">
-    <div class="rp-title">🐞 Report a problem</div>
-    <p class="rp-sub">Tell us what happened. The version, the screen you are on and your phone type are added for you.</p>
-    <textarea id="rp-text" placeholder="What were you doing, and what went wrong?"></textarea>
-    <div id="rp-ctx" class="rp-ctx"></div>
-    <button class="actionBtn rp-send" id="rp-send" onclick="rpSend()">✉️ Email it</button>
-    <button class="actionBtn rp-cancel" onclick="rpClose()">Cancel</button>
-  </div>
-</div>
 
 <script>
   const TEST_KEY='bfs_test_active',TEST_HIST='bfs_test_history',PW1_HIST='bfs_test_pw1_history';
@@ -980,7 +966,8 @@
   function showLoCustomerSuggestions(){const val=document.getElementById('lo-customer').value.trim().toLowerCase(),filtered=val?getCustomers().filter(c=>c.toLowerCase().includes(val)):getCustomers();showDropdown('lo-ac-customer',filtered,s=>{document.getElementById('lo-customer').value=s;saveLoState();},null);}
   function checkLoTrimMatch(){const cust=document.getElementById('lo-customer').value.trim(),jobId=document.getElementById('lo-job-id').value.trim(),panel=document.getElementById('lo-trim-match');if(!cust||!jobId){panel.style.display='none';return;}const match=lookupTrimTakeoff(cust,jobId);if(!match){panel.style.display='none';return;}document.getElementById('lo-trim-totals').innerHTML=_buildTrimMatchHTML(match);window._loTrimMatch=match;panel.style.display='block';}
   function _buildTrimMatchHTML(match){const expSingleLocks=match.singles+match.tast,expDummies=(match.dbl*2)+(match.tast*2);let rows=`<div style="font-size:12px;font-weight:900;color:var(--navy);margin-bottom:8px;">${match.customer} — ${match.jobId||''}</div>`;if(match.singles>0)rows+=`<div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid #bfdbfe;"><span style="font-size:12px;font-weight:700;color:#1e3a8a;">Single Doors</span><span style="font-size:14px;font-weight:900;color:#1d4ed8;">${match.singles}</span></div>`;if(match.dbl>0)rows+=`<div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid #bfdbfe;"><span style="font-size:12px;font-weight:700;color:#1e3a8a;">Double — DBL</span><span style="font-size:14px;font-weight:900;color:#1d4ed8;">${match.dbl}</span></div>`;if(match.tast>0)rows+=`<div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid #bfdbfe;"><span style="font-size:12px;font-weight:700;color:#1e3a8a;">Double — T-AST</span><span style="font-size:14px;font-weight:900;color:#1d4ed8;">${match.tast}</span></div>`;let expRows='';if(expSingleLocks>0)expRows+=`<div style="display:flex;justify-content:space-between;padding:3px 0;"><span style="font-size:12px;color:#1e3a8a;">Passage / Privacy</span><span style="font-size:15px;font-weight:900;color:var(--green);">${expSingleLocks}</span></div>`;if(expDummies>0)expRows+=`<div style="display:flex;justify-content:space-between;padding:3px 0;"><span style="font-size:12px;color:#1e3a8a;">Dummy Knobs</span><span style="font-size:15px;font-weight:900;color:var(--green);">${expDummies}</span></div>`;return rows+`<div style="margin-top:8px;padding:8px;background:#dbeafe;border-radius:6px;"><div style="font-size:10px;font-weight:900;color:#1e3a8a;margin-bottom:6px;letter-spacing:0.5px;">EXPECTED LOCKS FROM TRIM TAKEOFF</div>${expRows}</div>`;}
-  function showLoTrimDetail(){if(!window._loTrimMatch)return;document.getElementById('lo-trim-detail-text').value=window._loTrimMatch.summaryText||'No trim takeoff text saved for this lot.';document.getElementById('loTrimDetailModal').style.display='flex';}
+  function showLoTrimDetail(){if(!window._loTrimMatch)return;document.getElementById('lo-detail-title').textContent='📋 Trim Takeoff — Reference';document.getElementById('lo-detail-sub').textContent='Original trim takeoff for this lot. Cross-reference your lockout walk counts.';document.getElementById('lo-trim-detail-text').value=window._loTrimMatch.summaryText||'No trim takeoff text saved for this lot.';document.getElementById('loTrimDetailModal').style.display='flex';}
+  function showLoPreDetail(){const m=window._loTakeoffMatch;if(!m)return;document.getElementById('lo-detail-title').textContent='🔒 Lockout Takeoff — Reference';document.getElementById('lo-detail-sub').textContent='Lockout takeoff for this lot: what will need to be installed.';document.getElementById('lo-trim-detail-text').value=m.text||'No lockout takeoff text saved for this lot.';document.getElementById('loTrimDetailModal').style.display='flex';}
   function closeLoTrimDetail(){document.getElementById('loTrimDetailModal').style.display='none';}
 
   // ════════════════════════════════════════════════════════════════
@@ -1015,7 +1002,7 @@
   // ── ROLLOUT SETTINGS ──
   // The version shows on the Main Page and is sent with every problem report — change it each time you upload a new file.
   const APP_VERSION = "Beta 2.7";
-  const BUILD_ID = "44fade9542";          // stamped automatically with a fingerprint of the whole file each time it is built — do not edit
+  const BUILD_ID = "cfc349f06a";          // stamped automatically with a fingerprint of the whole file each time it is built — do not edit
   const UPDATE_CHECK = true;       // true = the app checks for a newer copy of itself (the saved Home Screen app can hold on to an old one)
   // Where "Report a problem" emails go. Leave it empty ("") and the button copies the report so it can be pasted into an email.
   const REPORT_EMAIL = "miller.baynes@bldr.com";
@@ -1675,11 +1662,17 @@
     if(!wkCfg().expected)return;
     const m=lookupTrimTakeoff(wk.customer,wk.jobId);
     window._loTrimMatch=m||null;
+    // a generated lockout takeoff for this job wins (it is what will really be installed); otherwise the door takeoff is the guide
+    const key=jobKey(wk.customer,wk.jobId),lt=wkArr('bfs_lo_history').find(x=>x&&x.fullData&&x.fullData.loState&&jobKey(x.fullData.customer,x.fullData.jobId)===key);
+    window._loTakeoffMatch=lt||null;
     el.style.display='block';
-    if(m){
+    if(lt){
+      const rows=LO_ITEMS.filter(k=>(lt.fullData.loState[k]||0)>0).map(k=>'<div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid #bfdbfe;"><span style="font-size:12px;font-weight:700;color:#1e3a8a;">'+k+'</span><span style="font-size:14px;font-weight:900;color:#1d4ed8;">'+lt.fullData.loState[k]+'</span></div>').join('');
+      el.innerHTML='<div style="background:#eff6ff;border:2px solid #1d4ed8;border-radius:12px;padding:14px;margin-bottom:12px;"><div style="font-weight:900;font-size:11px;color:#1d4ed8;margin-bottom:10px;letter-spacing:0.5px;text-transform:uppercase;">🔒 Locks needed — from the lockout takeoff</div><div style="font-size:12px;font-weight:900;color:var(--navy);margin-bottom:8px;">'+esc(lt.fullData.customer||'')+' — '+esc(lt.fullData.jobId||'')+'</div>'+(rows||'<div class="wk-muted">Nothing was counted on the lockout takeoff.</div>')+'<button onclick="showLoPreDetail()" style="width:100%;margin-top:10px;background:#1d4ed8;color:white;border:none;border-radius:8px;padding:11px;font-weight:800;font-size:13px;cursor:pointer;">👁 View Full Lockout Takeoff</button></div>';
+    }else if(m){
       el.innerHTML='<div style="background:#eff6ff;border:2px solid #1d4ed8;border-radius:12px;padding:14px;margin-bottom:12px;"><div style="font-weight:900;font-size:11px;color:#1d4ed8;margin-bottom:10px;letter-spacing:0.5px;text-transform:uppercase;">📋 Locks needed — from the trim takeoff</div>'+_buildTrimMatchHTML(m)+'<button onclick="showLoTrimDetail()" style="width:100%;margin-top:10px;background:#1d4ed8;color:white;border:none;border-radius:8px;padding:11px;font-weight:800;font-size:13px;cursor:pointer;">👁 View Full Trim Takeoff</button></div>';
     }else{
-      el.innerHTML='<div class="wk-hint" style="margin:0 0 12px;">No trim takeoff is saved for this job, so the locks needed can\'t be shown. Check that the Job ID matches the takeoff.</div>';
+      el.innerHTML='<div class="wk-hint" style="margin:0 0 12px;">No lockout takeoff or trim takeoff is saved for this job, so the locks needed can\'t be shown. Check that the Job ID matches the takeoff.</div>';
     }
   }
 
