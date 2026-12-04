@@ -1093,7 +1093,7 @@
   // The version shows on the Main Page and is sent with every problem report — change it each time you upload a new file.
   const APP_VERSION = "4.0";
   const UI_MODE = "classic";
-  const BUILD_ID = "b02a725833";          // stamped automatically with a fingerprint of the whole file each time it is built — do not edit
+  const BUILD_ID = "d1d82535f9";          // stamped automatically with a fingerprint of the whole file each time it is built — do not edit
   const UPDATE_CHECK = true;       // true = the app checks for a newer copy of itself (the saved Home Screen app can hold on to an old one)
   // Where "Report a problem" emails go. Leave it empty ("") and the button copies the report so it can be pasted into an email.
   const REPORT_EMAIL = "miller.baynes@bldr.com";
@@ -1617,7 +1617,7 @@
   function wkDropDraft(){const d=wkDrafts();delete d[wkKeyFor(wk.mode,wk.customer,wk.jobId)];try{localStorage.setItem(WK_DRAFTS,JSON.stringify(d));}catch(e){}}
 
   // ── the walk page: How this walk works (open) + the form (collapsed) ──
-  function openWalk(kind){wkEnsureOverlay();wk=null;pwCustomer='';pwJobId='';wkShowPage(kind,false);}
+  function openWalk(kind){wkEnsureOverlay();wk=null;pwCustomer='';pwJobId='';wkShowPage(kind,true);}
   function wkSetHow(open){
     document.getElementById('wk-how').style.display=open?'block':'none';
     document.getElementById('wk-how-chev').textContent=open?'▲':'▼';
@@ -1656,7 +1656,7 @@
     document.getElementById('wk-picker').style.display='block';
     document.getElementById('wk-formwrap').style.display='none';
     document.getElementById('wk-legacy').style.display='none';
-    wkSetForm(formOpen);wkSetLook(!formOpen);wkSetHow(!formOpen);
+    wkSetForm(formOpen);wkSetLook(false);wkSetHow(false);
     document.getElementById('pw-overlay').scrollTop=0;
   }
   function wkChangeJob(){
