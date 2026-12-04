@@ -469,7 +469,7 @@
 </div>
 
 <div id="trim-view" style="display:none;">
-  <div style="text-align:center;margin:2px 0 8px;display:flex;flex-direction:column;gap:6px;align-items:center;"><a href="index.html" class="mode-pill" onclick="localStorage.setItem('preferred_mode','modern')">🚪 Door entry: CLASSIC &nbsp;·&nbsp; ⇄ Switch to Modern</a></div>
+  <div style="text-align:center;margin:2px 0 8px;display:flex;flex-direction:column;gap:6px;align-items:center;"><a href="index.html" class="mode-pill" onclick="localStorage.setItem('preferred_mode','modern');localStorage.setItem('bfs_to_trim',Date.now())">🚪 Door entry: CLASSIC &nbsp;·&nbsp; ⇄ Switch to Modern</a></div>
 <!-- In-progress takeoffs (Trim) -->
   <div class="td-bar wide">
     <button class="td-new" onclick="tkNew('trim')">＋ Start new takeoff</button>
@@ -1077,7 +1077,7 @@
   // The version shows on the Main Page and is sent with every problem report — change it each time you upload a new file.
   const APP_VERSION = "4.0";
   const UI_MODE = "classic";
-  const BUILD_ID = "9afe281125";          // stamped automatically with a fingerprint of the whole file each time it is built — do not edit
+  const BUILD_ID = "dc41a9de72";          // stamped automatically with a fingerprint of the whole file each time it is built — do not edit
   const UPDATE_CHECK = true;       // true = the app checks for a newer copy of itself (the saved Home Screen app can hold on to an old one)
   // Where "Report a problem" emails go. Leave it empty ("") and the button copies the report so it can be pasted into an email.
   const REPORT_EMAIL = "miller.baynes@bldr.com";
@@ -2821,6 +2821,7 @@
   try{if(!localStorage.getItem('bfs_seen_v4')){const o=document.createElement('div');o.id='wn-ov';o.innerHTML='<div class="wn-card"><h2>🎉 Elevate Trim is updated</h2><ul><li>Start a takeoff from the <b>Trim Takeoff</b> tile on the Main Page</li><li>Trim walks and lockout walks are now built into the app</li><li>Your saved takeoffs are all still here</li><li>Door entry comes in <b>Modern</b> or <b>Classic</b> &mdash; switch anytime with the button at the top of the takeoff</li></ul><button type="button" id="wn-ok">Got it</button></div>';document.body.appendChild(o);document.getElementById('wn-ok').onclick=()=>{try{localStorage.setItem('bfs_seen_v4','1');}catch(e){}o.remove();};}}catch(e){}
   renderHistory();loadActiveState();tkInit();homeInfo();
   expireTakeoffIndex();migrateOldIndexKeys();backfillTakeoffIndex();
+  try{const _bt=+localStorage.getItem('bfs_to_trim');if(_bt){localStorage.removeItem('bfs_to_trim');if(Date.now()-_bt<30000)openTrim();}}catch(e){}   // switched Modern/Classic from the takeoff: land back on the takeoff, not the Main Page
   requestAnimationFrame(updateStickyOffsets);
   window.addEventListener('resize',updateStickyOffsets);
 </script>
