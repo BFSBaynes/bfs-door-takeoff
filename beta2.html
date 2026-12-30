@@ -514,6 +514,7 @@
     .wl-early{margin-top:4px;background:#fff3cf;border-radius:8px;padding:0 9px;}.wl-early>button{width:100%;display:flex;align-items:center;gap:8px;border:0;background:none;text-align:left;padding:0;min-height:40px;font-size:14.5px;}#wl-body .wl-early>button{color:#4d3400;}.wl-early>button span{flex:1;}.wl-early i{font-style:normal;font-size:13px;}.wl-early .wl-t,.wl-early .wl-t+.wl-t{border-top:1px solid #ecd9a0;}.wl-early .wl-lots{column-gap:4px;}
     #wl-body .wl-ft button,#wl-body .wl-load{width:100%;min-height:48px;border-radius:12px;border:1.5px solid rgba(255,255,255,.45);background:none;color:#fff;font-weight:800;font-size:15.5px;margin-bottom:10px;}#wl-body .wl-load{background:#15803d;border-color:#15803d;}#wl-body .wl-ft .wl-clr{border:0;color:#fca5a5;margin:0;}.wl-ft p{color:#c9d7e6;font-size:13.5px;line-height:1.45;margin:6px 4px 0;}
     .wl-start{background:#fff;border-radius:14px;padding:18px 16px;}.wl-start h2{margin:0 0 10px;font-size:20px;line-height:1.25;color:var(--navy);}.wl-start ol{margin:0 0 16px;padding-left:22px;font-size:15.5px;line-height:1.5;}.wl-start li{margin-bottom:6px;}.wl-start p{margin:2px 0 0;font-size:14px;color:#52657a;}.wl-start .wl-err{margin:0 0 12px;color:#991b1b;}
+    #wl-in{height:120px;font-size:16px;margin:0 0 12px;border:2px dashed #7f96ad;border-radius:12px;padding:12px;resize:none;}.wl-start .wl-or{margin:4px 0 8px;font-size:15px;color:#0f2740;font-weight:700;}#wl-body .wl-start .wl-pst{width:100%;min-height:48px;border-radius:12px;border:1.5px solid #9fb2c6;background:#fff;color:var(--navy);font-weight:800;font-size:15.5px;margin-bottom:8px;}
     #wl-bar{display:none;position:fixed;left:14px;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));max-width:612px;margin:0 auto;z-index:2;align-items:center;gap:12px;background:#fff;color:#0f2740;border:2px solid var(--navy);border-radius:14px;padding:7px 7px 7px 16px;font-size:16px;font-weight:800;box-shadow:0 8px 24px rgba(0,0,0,.45);}#wl-bar span{flex:1;}#wl-bar button{border:0;border-radius:10px;background:var(--navy);color:#fff;min-height:44px;padding:0 18px;font-size:15px;font-weight:800;}
     @media (max-width:350px){.h1-card .h1-two button{padding:4px 7px;gap:3px;min-height:50px;}.h1-two button span{font-size:14px!important;}.h1-two button small{font-size:12px!important;white-space:nowrap;}.h1-two #home-iss-n{min-width:24px;height:24px;font-size:14px;padding:0 5px;}}
   </style>
@@ -1287,7 +1288,7 @@
   // ── ROLLOUT SETTINGS ──
   // The version shows on the Main Page and is sent with every problem report — change it each time you upload a new file.
   const APP_VERSION = "Beta 2.7";
-  const BUILD_ID = "e0b9776f8a";          // stamped automatically with a fingerprint of the whole file each time it is built — do not edit
+  const BUILD_ID = "cccc87bbf2";          // stamped automatically with a fingerprint of the whole file each time it is built — do not edit
   const UPDATE_CHECK = true;       // true = the app checks for a newer copy of itself (the saved Home Screen app can hold on to an old one)
   // Where "Report a problem" emails go. Leave it empty ("") and the button copies the report so it can be pasted into an email.
   const REPORT_EMAIL = "miller.baynes@bldr.com";
@@ -4487,7 +4488,7 @@ const tapped=have-said.filter(talkOk).reduce((a,r)=>a+(r.kind==='door'?r.q:0),0)
   function wlLoad(){try{const o=JSON.parse(localStorage.getItem(WL.KEY)||'null');if(o){WL.list=o.list||null;WL.ticks=o.ticks||{};}}catch(e){}}
   function wlSave(){try{localStorage.setItem(WL.KEY,JSON.stringify({list:WL.list,ticks:WL.ticks}));return true;}catch(e){showToast('⚠️ COULD NOT SAVE — PHONE STORAGE IS FULL');return false;}}
   // ── reading the file ──
-  function wlCsv(t){const out=[];let row=[],c='',q=false;t=t.replace(/^\uFEFF/,'');const sep=(t.split('\n')[0].match(/\t/g)||[]).length>3?'\t':',';
+  function wlCsv(t){const out=[];let row=[],c='',q=false;t=t.replace(/^\uFEFF/,'');const sep=/^(?:[^\t\n]*\t){4}/m.test(t)?'\t':',';
     for(let i=0;i<t.length;i++){const x=t[i];if(q){if(x==='"'){if(t[i+1]==='"'){c+='"';i++;}else q=false;}else c+=x;}
       else if(x==='"')q=true;else if(x===sep){row.push(c);c='';}else if(x==='\n'||x==='\r'){if(x==='\r'&&t[i+1]==='\n')i++;row.push(c);out.push(row);row=[];c='';}else c+=x;}
     if(c||row.length){row.push(c);out.push(row);}return out;}
@@ -4503,19 +4504,36 @@ const tapped=have-said.filter(talkOk).reduce((a,r)=>a+(r.kind==='door'?r.q:0),0)
     return Object.keys(z).filter(k=>/worksheets/.test(k)).sort().map(k=>[...X(z[k]).getElementsByTagNameNS('*','row')].map(r=>{const o=[];[...r.getElementsByTagNameNS('*','c')].forEach(c=>{
       const m=/^[A-Z]+/.exec(c.getAttribute('r')||''),i=m?[...m[0]].reduce((a,x)=>a*26+x.charCodeAt(0)-64,0)-1:o.length,v=c.getElementsByTagNameNS('*','v')[0],t=c.getAttribute('t');o[i]=t==='s'?(ss[+v.textContent]||''):t==='inlineStr'?tx(c):v?v.textContent:'';});
       return Array.from(o,x=>x==null?'':x);}));}
-  function wlPick(a){const f=x=>String(x||'').trim().toLowerCase(),h=a.findIndex(r=>{const R=r.map(f);return WL_MUST.every(k=>R.includes(WL_COLS[k]));});if(h<0)return null;
-    const H=a[h].map(f),R=a.slice(h+1).map(r=>{const o={};for(const k in WL_COLS){const i=H.indexOf(WL_COLS[k]);o[k]=i<0?'':String(r[i]==null?'':r[i]).trim();}return o;}).filter(r=>r.task&&wlDay(r.due));return R.length?R:null;}
+  const WL_STD={ref:6,cust:16,lot:18,sub:19,status:20,task:24,due:27},WL_WIDE=30;   // AppWright's column order, for a copy that missed the heading row
+  function wlPick(a){const f=x=>String(x||'').replace(/\s+/g,' ').trim().toLowerCase(),h=a.findIndex(r=>{const R=r.map(f);return WL_MUST.every(k=>R.includes(WL_COLS[k]));});let ix={},body;
+    if(h>=0){const H=a[h].map(f);for(const k in WL_COLS)ix[k]=H.indexOf(WL_COLS[k]);body=a.slice(h+1);}
+    else{body=a.filter(r=>r.length===WL_WIDE&&wlDay(r[27])&&wlDay(r[21]));if(!body.length)return null;ix=WL_STD;}
+    const R=body.map(r=>{const o={};for(const k in WL_COLS)o[k]=ix[k]<0?'':String(r[ix[k]]==null?'':r[ix[k]]).replace(/\s+/g,' ').trim();return o;}).filter(r=>r.task&&wlDay(r.due));if(!R.length)return null;
+    const c=a.find(r=>/^record count$/i.test(f(r[0])));R.said=c&&+c[1]?+c[1]:0;return R;}
+  function wlTables(h){const D=new DOMParser().parseFromString(h,'text/html');for(const x of D.querySelectorAll('table')){const r=wlPick([...x.rows].map(w=>[...w.cells].map(c=>c.textContent)));if(r)return r;}return null;}
+  // some phones copy a table as one cell per line: put the rows back together by the headings and check that the dates land in the right column
+  function wlLines(t){const L=t.replace(/\r\n?/g,'\n').split('\n').map(x=>x.replace(/\u00a0/g,' ').trim()),low=L.map(x=>x.toLowerCase());
+    for(const src of [L,L.filter(x=>x)]){const lw=src.map(x=>x.toLowerCase()),e=lw.findIndex((x,i)=>/^successor/.test(x)&&lw.lastIndexOf('due',i)>=0);let a=lw.indexOf('job group');if(a<0||e<0||e<a)continue;
+      const H=src.slice(a,e+1);for(const drop of [-1,H.findIndex(x=>/^service details$/i.test(x))]){const HH=H.filter((x,i)=>i!==drop),n=HH.length,b=src.slice(e+1),rows=[];while(b.length&&!b[0])b.shift();
+        for(let i=0;i+n<=b.length;i+=n)rows.push(b.slice(i,i+n));const du=HH.findIndex(x=>/^due$/i.test(x)),od=HH.findIndex(x=>/^order date$/i.test(x));
+        const good=rows.filter(r=>/^\d+\/\d+\/\d{4}/.test(r[du])&&(od<0||/^\d+\/\d+\/\d{4}/.test(r[od])));if(good.length&&good.length>=rows.length-1){const rc=/record count\W+(\d+)/i.exec(t);return wlPick([HH,...good].concat(rc?[['Record Count',rc[1]]]:[]));}}}
+    return null;}
+  function wlText(t){if(/<table/i.test(t.slice(0,20000)))return wlTables(t);const a=wlCsv(t);return wlPick(a)||wlLines(t);}
   async function wlRead(f){const buf=await f.arrayBuffer(),b=new Uint8Array(buf.slice(0,4));
     if(b[0]===0x50&&b[1]===0x4b){if(typeof DecompressionStream==='undefined')return {why:'old'};for(const s of await wlXlsx(buf)){const r=wlPick(s);if(r)return {rows:r};}return {why:'cols'};}
     if(b[0]===0xd0&&b[1]===0xcf)return {why:'old'};
     const t=b[0]===0xff&&b[1]===0xfe?new TextDecoder('utf-16le').decode(buf):new TextDecoder().decode(buf);
-    if(/<table/i.test(t.slice(0,20000))){const D=new DOMParser().parseFromString(t,'text/html');for(const x of D.querySelectorAll('table')){const r=wlPick([...x.rows].map(w=>[...w.cells].map(c=>c.textContent)));if(r)return {rows:r};}return {why:'cols'};}
-    const r=wlPick(wlCsv(t));return r?{rows:r}:{why:'cols'};}
+    const r=wlText(t);return r?{rows:r}:{why:'cols'};}
   async function wlFile(inp){const f=inp.files[0];inp.value='';if(!f)return;let r={why:'cols'};try{r=await wlRead(f);}catch(e){}
     if(!r.rows){WL.err=r.why==='old'?'This phone can’t read that kind of Excel file. In AppWright, download it as CSV and load that one.':'That doesn’t look like the AppWright worklist. It needs the Task, Due, Lot and Subdivision columns.';wlDraw();document.getElementById('wl-overlay').scrollTop=0;return;}
-    const was={list:WL.list,ticks:WL.ticks},old=Date.now()-90*864e5;WL.ticks=Object.fromEntries(Object.entries(WL.ticks).filter(x=>Math.abs(x[1])>old));WL.list={rows:r.rows,ts:Date.now()};
+    wlTake(r.rows);}
+  function wlTake(rows){const was={list:WL.list,ticks:WL.ticks},old=Date.now()-90*864e5;WL.ticks=Object.fromEntries(Object.entries(WL.ticks).filter(x=>Math.abs(x[1])>old));WL.list={rows:[...rows],ts:Date.now()};
     if(!wlSave()){WL.list=was.list;WL.ticks=was.ticks;return;}
-    WL.err='';WL.open={};WL.more={};wlBar('',false);wlDraw();document.getElementById('wl-overlay').scrollTop=0;}
+    WL.err=rows.said>rows.length?'AppWright says this list has '+wlN(rows.said,'task')+', but only '+rows.length+' came through. Copy the whole list and try again.':'';WL.paste=false;WL.open={};WL.more={};wlBar('',false);wlDraw();document.getElementById('wl-overlay').scrollTop=0;}
+  function wlPaste(e){const c=e.clipboardData;if(!c)return;const h=c.getData('text/html'),t=c.getData('text/plain');let r=null;try{r=(h&&/<table/i.test(h)&&wlTables(h))||(t&&wlText(t));}catch(x){}
+    if(r){e.preventDefault();e.target.blur();wlTake(r);return;}wlMiss();}
+  function wlMiss(){const m=document.getElementById('wl-miss');if(m){m.style.display='block';m.textContent='That didn’t come through as a worklist. Copy the whole table, including the heading row. If it still won’t work, save the emailed file to your phone and use Load my list.';}}
+  function wlUse(){const v=document.getElementById('wl-in').value;let r=null;try{r=v.trim()&&wlText(v);}catch(x){}if(r)wlTake(r);else wlMiss();}
   // ── drawing ──
   function wlGroups(R){const m=new Map();R.forEach(r=>{const k=+r.d+'|'+r.pl+'|'+r.task;if(!m.has(k))m.set(k,[]);m.get(k).push(r);});return [...m.values()].map(g=>g.sort(wlByLot));}
   function wlTask(g,date){const i=WL.keys.push(g.map(r=>r.k))-1,left=g.filter(r=>!wlDone(r)),nr=r=>/pending/i.test(r.status)&&!wlDone(r);
@@ -4527,8 +4545,9 @@ const tapped=have-said.filter(talkOk).reduce((a,r)=>a+(r.kind==='door'?r.q:0),0)
   function wlStop(g,all,id,date){return '<div class="wl-g"><h3>'+wlE(wlCap(g[0].sub))+'<small>'+wlCust(g[0].cust)+'</small></h3>'+wlGroups(g).map(x=>wlTask(x,date)).join('')+wlEarly(g,all,id)+'</div>';}
   function wlAge(){const d=Math.round((wlToday()-new Date(new Date(WL.list.ts).setHours(0,0,0,0)))/864e5);return d<=0?'Loaded today':d===1?'Loaded yesterday':'Loaded '+d+' days ago';}
   function wlDraw(){
-    const el=document.getElementById('wl-body');WL.keys=[];const err=WL.err?'<p class="wl-err" role="alert">'+wlE(WL.err)+'</p>':'',pick='<button class="wl-load" data-a="load">'+(WL.list?'Load a new list':'Load my list')+'</button>';
-    if(!WL.list){el.innerHTML='<div class="wl-start">'+err+'<h2>Your AppWright jobs, by day and by community</h2><ol><li>Open your worklist in AppWright and download it.</li><li>Tap <b>Load my list</b> below.</li><li>Tap <b>Choose File</b> or <b>Browse</b> if your phone asks, then pick the file. It is usually in Downloads.</li></ol>'+pick+'<p>Your list stays on this phone. Nobody else can see it.</p></div>';return;}
+    const el=document.getElementById('wl-body');WL.keys=[];const err=WL.err?'<p class="wl-err" role="alert">'+wlE(WL.err)+'</p>':'',pick='<button class="wl-load" data-a="load">'+(WL.list?'Load a new list':'Load my list')+'</button><button class="wl-pst" data-a="paste">'+(WL.list?'Paste a new list':'Paste my list')+'</button>';
+    if(WL.paste){el.innerHTML='<div class="wl-start"><h2>Paste your worklist</h2><ol><li>In your email, copy the whole list, with the heading row at the top.</li><li>Press and hold in the box below, then tap <b>Paste</b>.</li></ol><p class="wl-err" id="wl-miss" role="alert" style="display:none"></p><textarea id="wl-in" aria-label="Paste your worklist here" placeholder="Press and hold here, then tap Paste" autocapitalize="off" autocomplete="off" spellcheck="false"></textarea><button class="wl-load" data-a="use">Use this list</button><button class="wl-pst" data-a="nopaste">Cancel</button></div>';document.getElementById('wl-in').addEventListener('paste',wlPaste);return;}
+    if(!WL.list){el.innerHTML='<div class="wl-start">'+err+'<h2>Your AppWright jobs, by day and by community</h2><ol><li>Open your worklist in AppWright and download it.</li><li>Tap <b>Load my list</b> below.</li><li>Tap <b>Choose File</b> or <b>Browse</b> if your phone asks, then pick the file. It is usually in Downloads.</li></ol>'+pick.replace('</button><button','</button><p class="wl-or">Was it emailed to you? Copy it and paste it in.</p><button')+'<p>Your list stays on this phone. Nobody else can see it.</p></div>';return;}
     const all=wlRows(),left=all.filter(r=>!wlDone(r)),R=WL.hide?left:all,T=wlToday(),byDay=WL.view==='day',nd=all.length-left.length,pc=new Set(left.map(r=>r.pl)).size,m=new Map();
     [...R].sort((a,b)=>a.d-b.d).forEach(r=>{const k=byDay?(r.d<T&&!wlDone(r)?'late':String(+r.d)):r.pl;if(!m.has(k))m.set(k,[]);m.get(k).push(r);});
     const ks=[...m.keys()];if(byDay)ks.sort((a,b)=>a==='late'?-1:b==='late'?1:a-b);
@@ -4544,13 +4563,15 @@ const tapped=have-said.filter(talkOk).reduce((a,r)=>a+(r.kind==='door'?r.q:0),0)
   function wlBar(t,on){const b=document.getElementById('wl-bar');b.querySelector('span').textContent=t;b.style.display=on?'flex':'none';clearTimeout(WL.tm);if(on)WL.tm=setTimeout(()=>{b.style.display='none';},6000);}
   function wlTap(e){const b=e.target.closest('button');if(!b)return;const D=b.dataset;if(D.a!=='clear')WL.arm=0;
     if(D.a==='load'){document.getElementById('wl-file').click();return;}
+    if(D.a==='use'){wlUse();return;}
+    if(D.a==='paste'||D.a==='nopaste'){WL.paste=D.a==='paste';WL.err='';wlDraw();document.getElementById('wl-overlay').scrollTop=0;return;}
     if(D.v)WL.view=D.v;else if(D.m)WL.more[D.m]=!WL.more[D.m];else if(D.o)WL.open[D.o]=b.getAttribute('aria-expanded')!=='true';else if(D.a==='hide')WL.hide=!WL.hide;
     else if(D.a==='clear'){if(!WL.arm){WL.arm=1;setTimeout(()=>{if(WL.arm){WL.arm=0;const x=document.querySelector('.wl-clr');if(x)x.textContent='Remove this list';}},4000);}else{WL.arm=0;WL.list=null;WL.ticks={};try{localStorage.removeItem(WL.KEY);}catch(x){}wlBar('',false);document.getElementById('wl-overlay').scrollTop=0;}}
     else if(D.a==='undo'){if(WL.last){WL.ticks=WL.last;WL.last=null;wlSave();}wlBar('',false);}
     else if(D.g){const K=WL.keys[D.g];WL.last={...WL.ticks};if(D.j){const k=K[D.j];WL.ticks[k]=WL.ticks[k]>0?-Date.now():Date.now();}else K.forEach(k=>{if(!(WL.ticks[k]>0))WL.ticks[k]=Date.now();});
       WL.open[b.closest('section').querySelector('[data-o]').dataset.o]=true;wlSave();wlBar(D.j&&WL.ticks[K[D.j]]<0?'Marked not done':'Marked done',true);}
     else return;wlDraw();}
-  function openWorklist(){WL.err='';WL.arm=0;wlDraw();const o=document.getElementById('wl-overlay');o.style.display='block';o.scrollTop=0;}
+  function openWorklist(){WL.err='';WL.paste=false;WL.arm=0;wlDraw();const o=document.getElementById('wl-overlay');o.style.display='block';o.scrollTop=0;}
   function wlHome(){const e=document.getElementById('home-wl-sub');if(!e)return;if(!WL.list){e.textContent='Load your list';return;}
     const L=wlRows().filter(r=>!wlDone(r)),T=+wlToday(),late=L.filter(r=>+r.d<T).length,now=L.filter(r=>+r.d===T).length;
     e.textContent=!L.length?'All done':late?late+' late'+(now?', '+now+' today':''):now?now+' due today':'Next '+wlNice(L.reduce((a,r)=>r.d<a?r.d:a,L[0].d),true);}
